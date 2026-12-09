@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>ねこ宅配・サイバー配列パニック</title>
+<link rel="stylesheet" href="./lego-base.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style_quest.css">
+<link rel="stylesheet" href="./lego-suite.css">
+<!-- GSAP for animations -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+  <!-- Title Screen -->
+  <div id="screen-title" class="screen active">
+    <div class="glitch-title" data-text="CYBER ARRAY LOGISTICS">CYBER ARRAY LOGISTICS</div>
+    <h2>ねこ宅配・サイバー配列パニック</h2>
+    <div style="margin: 20px 0;">
+      <img src="cat_delivery.png" alt="Hacker Cat" width="150" style="filter: drop-shadow(0 0 10px #00ffcc);">
+    </div>
+    <p>ようこそ、サイバー物流センターへ。<br>配列（Array）という「連続した荷物の列」を操作し、<br>自由に荷物を出し入れする特訓だニャ！</p>
+    <p style="color: #ff3366; font-size: 0.9rem;">※警告※ 荷物（要素）を15個以上積むとオーバーフローして大爆発するニャ！</p>
+    <button class="btn-start" onclick="startGame()">▶ ENTER LOGISTICS</button>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:12px;">
+      <button type="button" id="btn-suite-mock" class="btn-start" style="font-size:0.95rem;padding:10px 18px;margin-top:0;">📋 共通テスト演習</button>
+      <button type="button" id="btn-suite-hub" class="btn-start" style="font-size:0.95rem;padding:10px 18px;margin-top:0;">🔥 特訓＆推し</button>
+    </div>
+  </div>
+
+  <!-- Game Screen -->
+  <div id="screen-game" class="screen">
+    <div class="header-hud">
+      <div class="hud-item" onclick="goToTitle()" style="cursor: pointer;">🔙 EXIT</div>
+      <div class="hud-item">SYS: ARRAY_CONTROL</div>
+      <div class="hud-item" style="color: #ffcc00;">LIMIT: <span id="limit-count">0</span> / 15</div>
+      <button type="button" class="hud-item" data-suite-open="mock" style="cursor:pointer;background:#0f172a;color:#00ffcc;border:1px solid #00ffcc;">📋 共通テスト演習</button>
+      <button type="button" class="hud-item" data-suite-open="hub" style="cursor:pointer;background:#0f172a;color:#ffcc00;border:1px solid #ffcc00;">🔥 特訓＆推し</button>
+    </div>
+
+    <!-- Quest HUD -->
+    <div class="quest-hud">
+      <img src="hacker_cat.png" alt="Cat" class="quest-cat" onerror="this.src='cat_delivery.png'">
+      <div class="quest-bubble">
+        <h4 class="quest-title" id="quest-title">Quest 1: Pushの魔法</h4>
+        <p class="quest-desc" id="quest-desc">Pushボタンを押して、列の一番後ろに新しい箱を追加しろニャ！</p>
+      </div>
+    </div>
+
+    <div class="app-area">
+      <!-- メインビュー（コンベア） -->
+      <div class="factory-panel">
+        
+        <!-- コードハイライトパネル -->
+        <div class="code-panel">
+          <div class="monitor-header">executor.js</div>
+          <div class="code-line" id="code-l1">let Data = [ 📦, 📦, 📦 ];</div>
+          <div class="code-line" id="code-l2">Data.push(📦); // 末尾に追加</div>
+          <div class="code-line" id="code-l3">Data.pop(); // 末尾を削除</div>
+          <div class="code-line" id="code-l4">Data.unshift(📦); // 先頭に追加</div>
+          <div class="code-line" id="code-l5">Data.shift(); // 先頭を削除</div>
+          <div class="code-line" id="code-l6">Data.sort((a,b) => a - b); // 昇順並び替え</div>
+          <div class="code-line" id="code-l7">Data.reverse(); // 逆順並び替え</div>
+          <div class="code-line" id="code-l8">Data = Data.map(x => x * 2); // カスタム処理</div>
+          <div class="code-line" id="code-l9">Data = Data.filter(x => x >= 50); // 条件抽出</div>
+          <div class="code-line" id="code-l10">Data = [Data.reduce((a,b) => a+b)]; // 合計</div>
+          <div class="code-line" id="code-l11">Data[i] = 99; // 指定場所を上書き</div>
+        </div>
+
+        <div id="factory-floor">
+          <!-- ここに箱（配列の要素）が並ぶ -->
+        </div>
+        
+        <!-- コンベアのベルト部分 -->
+        <div class="conveyor-belt"></div>
+        
+        <!-- インデックス vs Length ルーラー -->
+        <div id="array-ruler" class="array-ruler"></div>
+
+        <!-- IndexOutOfBounds Overlay -->
+        <div id="error-overlay" class="overlay hidden" style="background: rgba(255, 0, 0, 0.8);">
+          <div class="error-text" style="color: #fff; text-shadow: 0 0 20px #ff0000; text-align: center;">
+            <h1 style="font-size: 3rem;">🚨 ERROR! 🚨</h1>
+            <h2>IndexOutOfBoundsException</h2>
+            <p>配列の範囲外にアクセスしました！</p>
+            <div id="error-reason" style="margin-top: 20px; font-size: 1.2rem; color: #ffaa00; background: rgba(0,0,0,0.5); padding: 15px; border-radius: 5px; border: 2px solid #ffaa00;">
+              <!-- 原因がここに表示されます -->
+            </div>
+            <button class="btn-reboot" style="margin-top: 30px;" onclick="rebootSystem(); document.getElementById('error-overlay').classList.add('hidden');">🔄 REBOOT SYSTEM</button>
+          </div>
+        </div>
+
+        <div id="explosion-overlay" class="explosion-overlay hidden">
+          <h1 class="critical-error">ARRAY OUT OF BOUNDS</h1>
+          <p>配列の要素数が上限(15)を超えました。<br>サイバー物流センターが崩壊します。</p>
+          <button class="btn-reboot" onclick="rebootSystem()">🔄 REBOOT SYSTEM</button>
+        </div>
+        
+        <div id="quest-clear-overlay" class="quest-clear-overlay hidden">
+          <h1 class="clear-text">QUEST CLEAR!</h1>
+        </div>
+      </div>
+
+      <!-- コントロールパネル -->
+      <div class="control-panel">
+        <h3 class="panel-title">🔧 ARRAY OPERATIONS</h3>
+        
+        <div id="target-row-selector" style="display: none; margin-bottom: 10px; background: rgba(255,170,0,0.1); padding: 5px; border: 1px solid #ffaa00; border-radius: 3px; display: flex; align-items: center; justify-content: space-between;">
+          <div>
+            <label style="color: #ffaa00; font-size: 0.9rem;">操作対象の行(Row): </label>
+            <select id="targetRowSelect" class="cyber-input" style="font-size: 0.9rem; padding: 2px;">
+              <option value="0">Row 0</option>
+            </select>
+          </div>
+          <button class="btn-op btn-add" onclick="opPushRow()" style="padding: 2px 10px; font-size: 0.8rem; height: auto;">+ 新しい棚を追加 (Push Row)</button>
+        </div>
+        
+        <div class="control-grid">
+          <button class="btn-op btn-add" onclick="opPush()">Push<br><span class="op-sub">(末尾に追加)</span></button>
+          <button class="btn-op btn-del" onclick="opPop()">Pop<br><span class="op-sub">(末尾を削除)</span></button>
+          
+          <button class="btn-op btn-add" onclick="opUnshift()">Unshift<br><span class="op-sub">(先頭に追加)</span></button>
+          <button class="btn-op btn-del" onclick="opShift()">Shift<br><span class="op-sub">(先頭を削除)</span></button>
+          
+          <button class="btn-op btn-special" onclick="opSort()">Sort<br><span class="op-sub">(昇順に並び替え)</span></button>
+          <button class="btn-op btn-special" onclick="opReverse()">Reverse<br><span class="op-sub">(逆順に並び替え)</span></button>
+        </div>
+        
+        <div class="control-grid-full">
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <input type="number" id="findInput" value="50" class="cyber-input" style="width: 60px; text-align: center;">
+            <button class="btn-op btn-special" onclick="opFind()" style="flex: 1; padding: 5px; font-size: 0.9rem;">Find (探索)<br><span class="op-sub" id="findTypeLabel">値を探し出す</span></button>
+          </div>
+
+          <button class="btn-op btn-danger" onclick="opFilter()">Filter (x &gt;= 50)<br><span class="op-sub">50未満をレーザーで破壊する</span></button>
+          <button class="btn-op btn-warning" onclick="opReduce()">Reduce (全圧縮)<br><span class="op-sub">全箱をプレス機で1つに合体する</span></button>
+          
+          <div style="display: flex; gap: 10px; margin-top: 10px; align-items: center;">
+            <span style="color:#00ffcc; font-family:'Share Tech Mono', monospace; font-size:1.2rem;">x</span>
+            <input type="text" id="mapInput" value="* 2" class="cyber-input" style="width: 60px; text-align: center;">
+            <button class="btn-op btn-mega" onclick="opMap()" style="flex: 1;">Map 魔法<br><span class="op-sub">数式(x)を全員にかける</span></button>
+          </div>
+        </div>
+
+        <div class="danger-zone">
+          <label class="danger-label">⚠️ 添字アクセス (Index Access)</label>
+          <div id="slider-1d">
+            <input type="range" id="searchSlider" min="0" max="0" value="0" disabled>
+            <p class="help-text">Data[ <span id="searchVal" style="color:#00ffcc; font-weight:bold;">0</span> ] にアクセス中</p>
+          </div>
+          
+          <div id="slider-2d" style="display: none;">
+            <div style="display:flex; gap:10px;">
+              <div style="flex:1">
+                <label style="font-size:0.8rem; color:#ffaa00;">Y軸 (行/Row)</label>
+                <input type="range" id="searchSliderY" min="0" max="0" value="0" disabled>
+              </div>
+              <div style="flex:1">
+                <label style="font-size:0.8rem; color:#00ffcc;">X軸 (列/Col)</label>
+                <input type="range" id="searchSliderX" min="0" max="0" value="0" disabled>
+              </div>
+            </div>
+            <p class="help-text">Data[ <span id="searchValY" style="color:#ffaa00; font-weight:bold;">0</span> ][ <span id="searchValX" style="color:#00ffcc; font-weight:bold;">0</span> ] にアクセス中</p>
+          </div>
+          
+          <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <input type="number" id="overwriteInput" value="99" class="cyber-input" style="width: 60px; text-align: center;">
+            <button class="btn-op btn-special" onclick="opOverwrite()" style="flex: 1; padding: 5px; font-size: 0.9rem;">強制上書き<br><span class="op-sub">クレーンで箱を入れ替える</span></button>
+          </div>
+        </div>
+        
+        <button id="btn-2d" class="btn-2d" onclick="toggle2DMode()" style="margin-top: 10px;">🔲 次元上昇 (2D Array Mode)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- リアルタイム・トレースログ -->
+  <div id="trace-log" class="trace-log-panel">
+    <div class="log-header">SYS.TRACE_LOG</div>
+    <div id="log-content"></div>
+  </div>
+
+  <button id="bgm-btn" class="bgm-btn" onclick="toggleBGM()">🔈 BGM: OFF</button>
+
+  <script src="./lego-audio.js"></script>
+  <script src="./lego-ui.js"></script>
+  <script src="main.js"></script>
+  <script src="./lego-suite.js"></script>
+  <script src="./suite_exam.js"></script>
+</body>
+</html>

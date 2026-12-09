@@ -1,0 +1,709 @@
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Outfit:wght@400;700&display=swap');
+
+/* [app-doctor] 合字バグ完全防止（<= >= != 等の記号化を防止） */
+*, *::before, *::after {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+}
+
+/* [app-doctor] タイトル画面表示中はゲーム用トレースログを退避（ボタン重なり防止） */
+body:has(#screen-title.active) #trace-log {
+  display: none !important;
+}
+
+body, html {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: #0b0f19;
+  color: #e0e0e0;
+  font-family: 'Outfit', sans-serif;
+  overflow: hidden;
+}
+
+/* Screens */
+.screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #1a2235 0%, #0b0f19 100%);
+}
+.screen.active {
+  display: flex;
+}
+
+/* Title Glitch */
+.glitch-title {
+  font-size: 3rem;
+  font-weight: 700;
+  color: #00ffcc;
+  text-shadow: 0 0 10px #00ffcc;
+  margin-bottom: 10px;
+  letter-spacing: 2px;
+}
+
+.btn-start {
+  padding: 15px 40px;
+  font-size: 1.5rem;
+  font-weight: bold;
+  font-family: 'Share Tech Mono', monospace;
+  background: transparent;
+  color: #00ffcc;
+  border: 2px solid #00ffcc;
+  border-radius: 5px;
+  cursor: pointer;
+  margin-top: 30px;
+  box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+  transition: all 0.2s ease;
+}
+.btn-start:hover {
+  background: #00ffcc;
+  color: #000;
+  box-shadow: 0 0 30px rgba(0, 255, 204, 0.8);
+}
+
+/* Header HUD */
+.header-hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px;
+  background: rgba(0, 255, 204, 0.1);
+  border-bottom: 1px solid #00ffcc;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px;
+  box-sizing: border-box;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem;
+  z-index: 100;
+}
+
+/* Main App Layout */
+.app-area {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  padding-top: 40px;
+  box-sizing: border-box;
+}
+
+.factory-panel {
+  flex: 1;
+  position: relative;
+  background: repeating-linear-gradient(
+    0deg,
+    #0b0f19,
+    #0b0f19 39px,
+    #131a2a 40px
+  );
+  overflow: hidden;
+}
+
+.control-panel {
+  width: 350px;
+  background: rgba(10, 15, 25, 0.95);
+  border-left: 1px solid #00ffcc;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  overflow-y: auto;
+  box-shadow: -5px 0 20px rgba(0,0,0,0.5);
+  z-index: 10;
+}
+
+.panel-title {
+  color: #00ffcc;
+  font-family: 'Share Tech Mono', monospace;
+  margin: 0 0 10px 0;
+  border-bottom: 1px dashed #00ffcc;
+  padding-bottom: 5px;
+}
+
+/* Code Highlight Panel */
+.code-panel {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 1px solid #555;
+  border-radius: 5px;
+  padding: 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 0.9rem;
+  color: #ccc;
+  z-index: 20;
+  box-shadow: 0 0 10px rgba(0,0,0,0.5);
+  pointer-events: none;
+}
+.monitor-header {
+  color: #bd93f9;
+  border-bottom: 1px solid #bd93f9;
+  margin-bottom: 5px;
+  padding-bottom: 3px;
+  font-size: 0.8rem;
+}
+.code-line {
+  padding: 2px 5px;
+  margin: 1px 0;
+  border-radius: 3px;
+  border-left: 2px solid transparent;
+  transition: all 0.1s ease;
+}
+.code-line.active {
+  background: rgba(0, 255, 204, 0.2);
+  color: #fff;
+  border-left: 2px solid #00ffcc;
+  text-shadow: 0 0 5px #00ffcc;
+}
+
+/* Conveyor Belt */
+.conveyor-belt {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 80px;
+  background: #111;
+  border-top: 2px solid #555;
+  border-bottom: 2px solid #555;
+  transform: translateY(-50%);
+  z-index: 1;
+  box-shadow: inset 0 10px 20px rgba(0,0,0,0.8), 0 10px 15px rgba(0,0,0,0.5);
+  overflow: hidden;
+}
+.conveyor-belt::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 200%;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 40px,
+    rgba(255, 255, 255, 0.1) 40px,
+    rgba(255, 255, 255, 0.1) 45px
+  );
+  animation: beltMove 2s linear infinite;
+}
+
+@keyframes beltMove {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-45px); }
+}
+
+.conveyor-belt.panic::after {
+  animation: beltMove 0.1s linear infinite;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent,
+    transparent 40px,
+    rgba(255, 0, 50, 0.3) 40px,
+    rgba(255, 0, 50, 0.3) 45px
+  );
+}
+
+/* Factory Floor (Where boxes live) */
+#factory-floor {
+  position: absolute;
+  top: 50%;
+  left: 20px;
+  width: calc(100% - 40px);
+  height: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 15px;
+}
+
+/* Array Item (Box) */
+.array-item {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  background-image: url('box.png');
+  background-size: cover;
+  background-position: center;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: bold;
+  text-shadow: 0 0 5px #000, 0 0 10px #000;
+  border-radius: 5px;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  transform-origin: bottom center;
+}
+
+.array-item::before {
+  content: '';
+  position: absolute;
+  top: -2px; left: -2px; right: -2px; bottom: -2px;
+  border: 2px solid #00ffcc;
+  border-radius: 6px;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* Index Label */
+.index-label {
+  position: absolute;
+  top: -25px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(0,0,0,0.8);
+  color: #00ffcc;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-size: 0.8rem;
+  border: 1px solid #00ffcc;
+  white-space: nowrap;
+}
+
+/* Highlighted Box (Search) */
+.array-item.searched::before {
+  border-color: #ff3366;
+  opacity: 1;
+  box-shadow: 0 0 15px #ff3366, inset 0 0 10px #ff3366;
+}
+.array-item.searched .index-label {
+  color: #ff3366;
+  border-color: #ff3366;
+}
+
+/* Flying elements */
+.ufo {
+  position: absolute;
+  font-size: 2.5rem;
+  z-index: 20;
+  filter: drop-shadow(0 0 10px #00ffcc);
+  pointer-events: none;
+}
+
+/* Buttons */
+.control-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.control-grid-full {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.btn-op {
+  padding: 10px;
+  font-family: 'Outfit', sans-serif;
+  font-size: 1.1rem;
+  font-weight: bold;
+  cursor: pointer;
+  border-radius: 5px;
+  border: 1px solid;
+  transition: all 0.1s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.btn-op:active {
+  transform: scale(0.95);
+}
+.op-sub {
+  font-size: 0.7rem;
+  font-weight: normal;
+  opacity: 0.8;
+  margin-top: 3px;
+}
+
+.btn-add { background: #1a3a2a; color: #55ff55; border-color: #55ff55; }
+.btn-add:hover { background: #2a5a3a; box-shadow: 0 0 10px #55ff55; }
+
+.btn-del { background: #3a1a1a; color: #ff5555; border-color: #ff5555; }
+.btn-del:hover { background: #5a2a2a; box-shadow: 0 0 10px #ff5555; }
+
+.btn-special { background: #1a1a3a; color: #55aaff; border-color: #55aaff; }
+.btn-special:hover { background: #2a2a5a; box-shadow: 0 0 10px #55aaff; }
+
+.btn-warning { background: #3a2a1a; color: #ffaa00; border-color: #ffaa00; }
+.btn-warning:hover { background: #5a3a1a; box-shadow: 0 0 10px #ffaa00; }
+
+.btn-mega { background: #3a1a3a; color: #ff55ff; border-color: #ff55ff; padding: 10px;}
+.btn-mega:hover { background: #5a2a5a; box-shadow: 0 0 15px #ff55ff; }
+
+.cyber-input {
+  background: #000;
+  color: #fff;
+  border: 1px solid #00ffcc;
+  border-radius: 3px;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.2rem;
+  padding: 5px;
+  outline: none;
+}
+.cyber-input:focus {
+  box-shadow: 0 0 10px #00ffcc;
+}
+
+.btn-2d {
+  width: 100%;
+  padding: 10px;
+  background: transparent;
+  color: #fff;
+  border: 1px dashed #fff;
+  border-radius: 5px;
+  cursor: pointer;
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: bold;
+  transition: all 0.2s;
+}
+.btn-2d:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.btn-2d.active {
+  background: #fff;
+  color: #000;
+  box-shadow: 0 0 15px #fff;
+}
+
+/* Danger Zone */
+.danger-zone {
+  margin-top: auto;
+  border: 1px dashed #00ffcc;
+  padding: 10px;
+  border-radius: 5px;
+  background: rgba(0, 255, 204, 0.05);
+}
+.danger-label {
+  display: block;
+  color: #00ffcc;
+  margin-bottom: 5px;
+  font-weight: bold;
+  font-size: 0.9rem;
+}
+input[type=range] {
+  width: 100%;
+  accent-color: #00ffcc;
+  cursor: pointer;
+}
+.help-text {
+  font-size: 0.8rem;
+  color: #aaa;
+  margin: 5px 0 0 0;
+  line-height: 1.3;
+}
+
+/* Explosion Overlay */
+.explosion-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(255, 0, 0, 0.5);
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: auto; /* Allows clicking the reboot button */
+}
+.explosion-overlay.hidden { display: none; pointer-events: none; }
+
+.btn-reboot {
+  margin-top: 30px;
+  padding: 15px 40px;
+  font-size: 1.5rem;
+  font-family: 'Share Tech Mono', monospace;
+  background: #000;
+  color: #fff;
+  border: 3px solid #fff;
+  cursor: pointer;
+  box-shadow: 0 0 20px #fff;
+  transition: all 0.2s;
+}
+.btn-reboot:hover {
+  background: #fff;
+  color: #f00;
+  box-shadow: 0 0 40px #fff;
+}
+
+.critical-error {
+  font-size: 4rem;
+  font-family: 'Share Tech Mono', monospace;
+  color: #fff;
+  background: #ff0000;
+  padding: 10px 30px;
+  border: 4px solid #fff;
+  box-shadow: 0 0 50px #ff0000;
+  animation: shake 0.1s infinite;
+}
+
+@keyframes shake {
+  0% { transform: translate(2px, 1px) rotate(0deg); }
+  10% { transform: translate(-1px, -2px) rotate(-1deg); }
+  20% { transform: translate(-3px, 0px) rotate(1deg); }
+  30% { transform: translate(0px, 2px) rotate(0deg); }
+  40% { transform: translate(1px, -1px) rotate(1deg); }
+  50% { transform: translate(-1px, 2px) rotate(-1deg); }
+  60% { transform: translate(-3px, 1px) rotate(0deg); }
+  70% { transform: translate(2px, 1px) rotate(-1deg); }
+  80% { transform: translate(-1px, -1px) rotate(1deg); }
+  90% { transform: translate(2px, 2px) rotate(0deg); }
+  100% { transform: translate(1px, -2px) rotate(-1deg); }
+}
+
+.bug-entity {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  background-image: url('bug_monster.png');
+  background-size: contain;
+  background-repeat: no-repeat;
+  z-index: 51;
+  pointer-events: none;
+  
+  /* 白背景を消す魔法のCSSハック */
+  mix-blend-mode: screen;
+  filter: invert(1) hue-rotate(180deg) brightness(1.2);
+}
+
+/* --- New Animations --- */
+.laser-beam {
+  position: absolute;
+  top: -20px;
+  width: 10px;
+  height: 150%;
+  background: #ff0000;
+  box-shadow: 0 0 20px #ff0000, 0 0 40px #ff0000;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.crane-arm {
+  position: absolute;
+  top: -200px;
+  width: 20px;
+  height: 200px;
+  background: linear-gradient(90deg, #555, #888, #555);
+  border: 2px solid #333;
+  z-index: 25;
+  display: flex;
+  justify-content: center;
+}
+.crane-arm::after {
+  content: '';
+  position: absolute;
+  bottom: -15px;
+  width: 50px;
+  height: 20px;
+  border: 4px solid #888;
+  border-top: none;
+  border-radius: 0 0 5px 5px;
+}
+
+/* 2D Mode Styles */
+#factory-floor.mode-2d {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  align-items: flex-start;
+  justify-content: flex-start;
+  top: 220px;
+  height: calc(100% - 220px);
+  padding: 20px 20px 20px 380px; /* 左側にコードパネル分の余白を開ける */
+  overflow-y: auto;
+}
+
+.col-headers {
+  display: grid;
+  grid-template-columns: repeat(5, 80px);
+  gap: 20px;
+  padding-left: 100px;
+  margin-bottom: -15px;
+}
+
+.col-label {
+  width: 60px; /* array-itemと同じ幅 */
+  text-align: center;
+  background: #00ffcc;
+  color: #000;
+  padding: 5px 0;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1.1rem;
+  font-weight: bold;
+  border-radius: 3px;
+  box-shadow: 0 0 10px #00ffcc;
+}
+
+.shelf-row {
+  display: grid;
+  grid-template-columns: repeat(5, 80px);
+  grid-auto-rows: 80px;
+  gap: 20px;
+  padding: 20px 20px 10px 100px;
+  border-bottom: 8px solid #444;
+  background: rgba(255, 255, 255, 0.02);
+  position: relative;
+  box-shadow: 0 10px 15px -5px rgba(0,0,0,0.8);
+  border-radius: 5px;
+  width: max-content;
+  min-width: 500px;
+}
+
+.length-label {
+  position: absolute;
+  right: -80px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #333;
+  color: #fff;
+  border: 1px solid #00ffcc;
+  padding: 5px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  border-radius: 3px;
+  box-shadow: 0 0 10px rgba(0,255,204,0.5);
+  font-size: 0.9rem;
+}
+
+.scanner-beam {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  border: 3px solid #ffaa00;
+  border-radius: 5px;
+  box-shadow: inset 0 0 20px #ffaa00, 0 0 20px #ffaa00;
+  pointer-events: none;
+  z-index: 10;
+}
+
+.shelf-label {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: #ffaa00;
+  color: #000;
+  padding: 5px 10px;
+  font-family: 'Share Tech Mono', monospace;
+  font-weight: bold;
+  border-radius: 3px;
+  box-shadow: 0 0 10px #ffaa00;
+  font-size: 1.2rem;
+}
+
+#factory-floor.mode-2d .array-item {
+  transform-origin: center center;
+}
+.conveyor-belt.hidden {
+  display: none !important;
+}
+
+.overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  z-index: 9999;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+.overlay.hidden { display: none !important; }
+
+/* BGM Button */
+.bgm-btn {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  background: rgba(0, 0, 0, 0.8);
+  color: #fff;
+  border: 1px solid #555;
+  padding: 10px;
+  font-family: 'Share Tech Mono', monospace;
+  cursor: pointer;
+  z-index: 100;
+  border-radius: 5px;
+}
+.bgm-btn:hover {
+  background: #333;
+}
+
+/* === Responsive Design for Smartphones & Tablets === */
+@media (max-width: 900px) {
+  .app-area {
+    flex-direction: column;
+    overflow-y: auto;
+  }
+  
+  .factory-panel {
+    min-height: 50vh;
+    overflow-x: auto;
+  }
+  
+  .control-panel {
+    width: 100%;
+    border-left: none;
+    border-top: 2px solid #00ffcc;
+    padding: 10px;
+    height: auto;
+    overflow-y: visible;
+  }
+  
+  .code-panel {
+    display: none; /* スマホ画面ではコードパネルを隠してスペースを確保 */
+  }
+  
+  .quest-hud {
+    position: relative;
+    top: auto;
+    right: auto;
+    margin: 10px auto;
+    width: 95%;
+    justify-content: center;
+    z-index: 100;
+  }
+  
+  .header-hud {
+    font-size: 0.8rem;
+    padding: 5px 10px;
+  }
+  
+  #factory-floor {
+    left: 10px;
+    width: max-content; /* 箱が増えたら横スクロールできるようにする */
+    padding-right: 50px;
+  }
+  
+  .bgm-btn {
+    bottom: auto;
+    top: 50px;
+    left: 10px;
+    padding: 5px;
+    font-size: 0.8rem;
+  }
+}
+
+/* === app-doctor: 不等号合字防止パッチ === */
+pre, code, .code-box, .code-line, .code-container, .prog-line, .dncl-code, textarea {
+  font-variant-ligatures: none !important;
+  font-feature-settings: "liga" 0, "calt" 0 !important;
+  font-family: Consolas, Monaco, "Courier New", monospace !important;
+}
+
+/* === app-doctor: 非表示優先度保証パッチ === */
+.hidden {
+  display: none !important;
+}

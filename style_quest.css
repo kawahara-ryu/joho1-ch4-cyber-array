@@ -1,0 +1,200 @@
+/* Quest HUD */
+.quest-hud {
+  position: absolute;
+  top: 60px;
+  right: 380px;
+  display: flex;
+  align-items: flex-end;
+  gap: 15px;
+  z-index: 100;
+  pointer-events: none;
+}
+.quest-cat {
+  width: 80px;
+  height: 80px;
+  filter: drop-shadow(0 0 10px #00ffcc);
+  animation: float 3s ease-in-out infinite;
+}
+.quest-bubble {
+  background: rgba(0, 0, 0, 0.8);
+  border: 2px solid #00ffcc;
+  border-radius: 10px;
+  padding: 15px;
+  max-width: 300px;
+  box-shadow: 0 0 15px rgba(0, 255, 204, 0.4);
+  position: relative;
+}
+.quest-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 20px;
+  right: -12px;
+  border-width: 6px;
+  border-style: solid;
+  border-color: transparent transparent transparent #00ffcc;
+}
+.quest-title {
+  margin: 0 0 5px 0;
+  color: #ffcc00;
+  font-family: 'Share Tech Mono', monospace;
+  font-size: 1rem;
+}
+.quest-desc {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: #fff;
+}
+
+@keyframes float {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+/* Quest Clear Overlay */
+.quest-clear-overlay {
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0, 255, 204, 0.2);
+  z-index: 60;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+}
+.quest-clear-overlay.hidden { display: none; }
+
+.clear-text {
+  font-size: 5rem;
+  font-family: 'Share Tech Mono', monospace;
+  color: #fff;
+  text-shadow: 0 0 20px #00ffcc, 0 0 40px #00ffcc;
+  transform: scale(0);
+  opacity: 0;
+}
+
+/* Array Ruler */
+.array-ruler {
+  display: flex;
+  height: 30px;
+  margin-top: 10px;
+  position: relative;
+  border-top: 2px solid #555;
+  width: 100%;
+}
+.ruler-tick {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 10px;
+  background: #555;
+}
+.ruler-label {
+  position: absolute;
+  top: 12px;
+  transform: translateX(-50%);
+  font-size: 0.8rem;
+  color: #ffaa00;
+  font-family: 'Share Tech Mono', monospace;
+}
+.ruler-length {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-size: 1rem;
+  color: #00ffcc;
+  font-weight: bold;
+}
+
+/* Trace Log */
+.trace-log-panel {
+  position: fixed;
+  bottom: 20px;
+  right: 380px;
+  width: 320px;
+  height: 200px;
+  background: rgba(0, 10, 20, 0.9);
+  border: 1px solid #00ffcc;
+  border-radius: 8px;
+  display: flex;
+  flex-direction: column;
+  z-index: 90;
+  box-shadow: 0 0 15px rgba(0, 255, 204, 0.2);
+  pointer-events: auto;
+}
+.trace-log-panel .log-header {
+  background: #00ffcc;
+  color: #000;
+  padding: 5px;
+  text-align: center;
+  font-weight: bold;
+  font-family: 'Share Tech Mono', monospace;
+}
+#log-content {
+  padding: 10px;
+  overflow-y: auto;
+  flex: 1;
+  font-size: 0.85rem;
+  color: #aaa;
+  font-family: monospace;
+}
+.log-entry {
+  margin-bottom: 5px;
+  border-bottom: 1px solid #333;
+  padding-bottom: 3px;
+}
+.log-entry.warn { color: #ffcc00; }
+.log-entry.true { color: #00ffcc; }
+.log-entry.error { color: #ff5555; }
+
+/* Drag and Drop Swap */
+.array-item {
+  cursor: grab;
+  touch-action: none;
+}
+.array-item:active {
+  cursor: grabbing;
+}
+.array-item.dragging {
+  opacity: 0.5;
+  transform: scale(1.1);
+  z-index: 100;
+}
+
+/* UFO Tractor Beam */
+.tractor-beam {
+  position: absolute;
+  top: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 60px;
+  height: 120px;
+  background: linear-gradient(to bottom, rgba(0, 255, 204, 0.8), transparent);
+  clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
+  opacity: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* Black Hole */
+.black-hole {
+  position: absolute;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #000 30%, #4a00e0 70%, transparent 100%);
+  box-shadow: 0 0 50px #8e2de2, inset 0 0 20px #000;
+  animation: spinHole 2s linear infinite;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  font-weight: bold;
+  font-size: 2rem;
+  text-shadow: 0 0 10px #00ffcc;
+}
+@keyframes spinHole {
+  100% { transform: rotate(360deg) scale(1.1); }
+}
